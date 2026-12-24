@@ -1,0 +1,125 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#101116" />
+    <link rel="icon" href="data:," />
+    <title>visualizer58 — Estudio 3D</title>
+    <link rel="stylesheet" href="./style.css" />
+  </head>
+  <body>
+    <main class="app-shell">
+      <header class="topbar">
+        <a class="brand" href="#" aria-label="visualizer58 inicio">
+          <span class="brand-mark">v<span>58</span></span>
+          <span class="brand-copy">visualizer<span>58</span><small>ESTUDIO 3D · DEMO</small></span>
+        </a>
+        <div class="project-name"><span class="live-dot"></span> Proyecto sin título <span class="saved-state" id="save-state">Guardado localmente</span></div>
+        <div class="top-actions">
+          <button class="button button-quiet" id="save-project" title="Guardar en este navegador">Guardar</button>
+          <button class="button button-primary" id="export-project">Exportar escena <span aria-hidden="true">↗</span></button>
+          <button class="avatar" aria-label="Perfil">V</button>
+        </div>
+      </header>
+
+      <section class="workspace">
+        <aside class="left-panel panel">
+          <div class="panel-heading"><span>ESCENA</span><button class="icon-button" id="add-cube" title="Añadir cubo">＋</button></div>
+          <div class="scene-tree" id="scene-tree"></div>
+          <div class="panel-divider"></div>
+          <div class="panel-heading"><span>AÑADIR FIGURA</span></div>
+          <div class="shape-grid">
+            <button class="shape-button" data-shape="box"><span class="shape-icon cube-icon">▣</span>Cubo</button>
+            <button class="shape-button" data-shape="sphere"><span class="shape-icon">◉</span>Esfera</button>
+            <button class="shape-button" data-shape="cylinder"><span class="shape-icon">⬭</span>Cilindro</button>
+            <button class="shape-button" data-shape="cone"><span class="shape-icon">△</span>Cono</button>
+            <button class="shape-button" data-shape="torus"><span class="shape-icon">◎</span>Torus</button>
+            <button class="shape-button" data-shape="knot"><span class="shape-icon">♧</span>Nudo</button>
+            <button class="shape-button" data-shape="capsule"><span class="shape-icon">▯</span>Cápsula</button>
+            <button class="shape-button" data-shape="icosahedron"><span class="shape-icon">◇</span>Icosaedro</button>
+          </div>
+          <div class="panel-divider"></div>
+          <button class="feature-card" id="rigging-toggle">
+            <span class="feature-icon rig-icon">⌘</span>
+            <span><strong>Rigging</strong><small>Esqueleto de prueba</small></span>
+            <span class="feature-arrow">↗</span>
+          </button>
+          <button class="feature-card" id="laser-toggle">
+            <span class="feature-icon laser-icon">⌁</span>
+            <span><strong>Laser tray <em>BETA</em></strong><small>Vista de capas y recorrido</small></span>
+            <span class="feature-arrow">↗</span>
+          </button>
+          <div class="left-footer"><span class="status-pip"></span> Demo en desarrollo <span class="version">v0.5.8</span></div>
+        </aside>
+
+        <section class="viewport-wrap">
+          <div class="viewport-toolbar">
+            <div class="tool-group" role="toolbar" aria-label="Herramientas de transformación">
+              <button class="tool-button active" data-mode="translate" title="Mover (W)">↔<kbd>W</kbd></button>
+              <button class="tool-button" data-mode="rotate" title="Rotar (E)">⟳<kbd>E</kbd></button>
+              <button class="tool-button" data-mode="scale" title="Escalar (R)">⤢<kbd>R</kbd></button>
+            </div>
+            <span class="toolbar-separator"></span>
+            <button class="tool-button small-tool" id="duplicate-object" title="Duplicar">▢<kbd>⌘D</kbd></button>
+            <button class="tool-button small-tool" id="delete-object" title="Eliminar">⌫</button>
+            <div class="toolbar-spacer"></div>
+            <button class="tool-button small-tool" id="toggle-grid" title="Mostrar u ocultar cuadrícula">▦</button>
+            <button class="tool-button small-tool" id="reset-camera" title="Centrar cámara">◎</button>
+            <span class="view-label">PERSPECTIVA <span>⌄</span></span>
+          </div>
+          <div id="viewport" aria-label="Lienzo 3D"></div>
+          <div class="viewport-hint"><span class="mouse-hint">⊙</span> Arrastra para orbitar <span>·</span> Rueda para zoom <span>·</span> Selecciona una figura para editarla</div>
+          <div class="selection-chip" id="selection-chip"><span class="selection-dot"></span><span id="selection-name">Cubo</span><span class="chip-dimensions" id="selection-dimensions">1 × 1 × 1</span></div>
+          <div class="toast" id="toast" role="status"></div>
+
+          <section class="laser-panel panel hidden" id="laser-panel">
+            <div class="laser-header"><div><span class="eyebrow">MÓDULO EXPERIMENTAL</span><h2>Laser tray <em>BETA</em></h2></div><button class="icon-button" id="close-laser" aria-label="Cerrar">×</button></div>
+            <p class="laser-description">Simulación visual del recorrido por capas. La salida física aún no está disponible.</p>
+            <div class="layer-row"><label for="layer-slider">Altura de capa</label><span id="layer-value">50%</span></div>
+            <input id="layer-slider" type="range" min="0" max="100" value="50" />
+            <div class="laser-preview-row"><button class="button button-primary" id="laser-preview">▶&nbsp; Previsualizar recorrido</button><span class="preview-status" id="preview-status">Vista previa</span></div>
+            <div class="laser-note"><span>✦</span> Las funciones de corte y exportación CAM están en desarrollo.</div>
+          </section>
+
+          <section class="rig-panel panel hidden" id="rig-panel">
+            <button class="icon-button rig-close" id="close-rig" aria-label="Cerrar">×</button>
+            <span class="eyebrow">HERRAMIENTA EXPERIMENTAL</span>
+            <h2>Rigging rápido</h2>
+            <p>Previsualiza una estructura básica sobre la figura seleccionada. La animación y edición de huesos llegarán más adelante.</p>
+            <button class="button button-primary" id="auto-rig">✦&nbsp; Crear esqueleto de prueba</button>
+            <div class="rig-state" id="rig-state">Selecciona una figura para empezar.</div>
+          </section>
+        </section>
+
+        <aside class="right-panel panel">
+          <div class="panel-heading property-heading"><span>PROPIEDADES</span><span class="object-type" id="object-type">MALLA</span></div>
+          <div class="property-content" id="property-content">
+            <div class="property-title"><span class="selected-icon">◇</span><strong id="property-name">Cubo</strong><button class="icon-button" id="rename-object" title="Cambiar nombre">✎</button></div>
+            <div class="property-section">
+              <div class="section-title">TRANSFORMACIÓN <button class="reset-button" id="reset-transform">Restablecer</button></div>
+              <div class="axis-row"><span class="axis-label x-label">X</span><label>Posición<input data-transform="position" data-axis="x" type="number" step="0.1" /></label><label>Rotación<input data-transform="rotation" data-axis="x" type="number" step="5" /></label><label>Escala<input data-transform="scale" data-axis="x" type="number" step="0.1" /></label></div>
+              <div class="axis-row"><span class="axis-label y-label">Y</span><label class="spacer-label"><input data-transform="position" data-axis="y" type="number" step="0.1" /></label><label class="spacer-label"><input data-transform="rotation" data-axis="y" type="number" step="5" /></label><label class="spacer-label"><input data-transform="scale" data-axis="y" type="number" step="0.1" /></label></div>
+              <div class="axis-row"><span class="axis-label z-label">Z</span><label class="spacer-label"><input data-transform="position" data-axis="z" type="number" step="0.1" /></label><label class="spacer-label"><input data-transform="rotation" data-axis="z" type="number" step="5" /></label><label class="spacer-label"><input data-transform="scale" data-axis="z" type="number" step="0.1" /></label></div>
+            </div>
+            <div class="property-section material-section">
+              <div class="section-title">MATERIAL</div>
+              <label class="color-row" for="material-color"><span><span class="material-swatch" id="material-swatch"></span>Color base</span><input id="material-color" type="color" value="#8b78ff" /></label>
+              <label class="slider-label" for="roughness-slider"><span>Rugosidad</span><span id="roughness-value">0.38</span></label>
+              <input id="roughness-slider" type="range" min="0" max="100" value="38" />
+              <label class="slider-label" for="metalness-slider"><span>Metalicidad</span><span id="metalness-value">0.12</span></label>
+              <input id="metalness-slider" type="range" min="0" max="100" value="12" />
+            </div>
+            <div class="property-section">
+              <div class="section-title">VISTA</div>
+              <label class="toggle-row"><span>Mostrar bordes</span><input type="checkbox" id="edges-toggle" /><i></i></label>
+            </div>
+          </div>
+          <div class="empty-properties hidden" id="empty-properties"><span>◇</span><p>Selecciona una figura<br />para ver sus propiedades.</p></div>
+          <div class="right-footer"><span>FPS</span><strong id="fps-counter">60</strong><span class="footer-divider">|</span><span>OBJETOS</span><strong id="object-count">1</strong></div>
+        </aside>
+      </section>
+    </main>
+    <script src="./app.js"></script>
+  </body>
+</html>
